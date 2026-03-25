@@ -43,7 +43,9 @@ fun NowPlayingHistory(
   scrollState: LazyListState,
   toggleQueueVisibility: () -> Unit,
   sharedTransitionScope: SharedTransitionScope,
-  animatedVisibilityScope: AnimatedVisibilityScope
+  animatedVisibilityScope: AnimatedVisibilityScope,
+  username: String = "",
+  password: String = "",
 ) {
   Column(Modifier.padding(innerPadding)) {
     Spacer(Modifier.padding(top = 16.dp))
@@ -61,6 +63,8 @@ fun NowPlayingHistory(
         playerState = playerState,
         sharedTransitionScope = sharedTransitionScope,
         animatedVisibilityScope = animatedVisibilityScope,
+        username = username,
+        password = password,
       )
       SongAndArtist(
         songName = playerState.mediaMetadata.displayTitle.toString(),
@@ -101,7 +105,7 @@ fun NowPlayingHistory(
             .height(67.5.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
-          OtherAlbumArt(playingNext.song.art)
+          OtherAlbumArt(playingNext.song.art, username = username, password = password)
           SongAndArtist(
             songName = playingNext.song.title,
             artistName = playingNext.song.artist,
@@ -133,7 +137,7 @@ fun NowPlayingHistory(
                 .height(67.5.dp),
               verticalAlignment = Alignment.CenterVertically
             ) {
-              OtherAlbumArt(item.song.art)
+              OtherAlbumArt(item.song.art, username = username, password = password)
               SongAndArtist(
                 songName = item.song.title,
                 artistName = item.song.artist,

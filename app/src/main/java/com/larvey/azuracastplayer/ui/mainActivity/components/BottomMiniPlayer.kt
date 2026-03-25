@@ -45,10 +45,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.palette.graphics.Palette
 import coil3.compose.AsyncImage
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.placeholder
 import com.larvey.azuracastplayer.R
+import okhttp3.Credentials
 import com.larvey.azuracastplayer.classes.data.NowPlaying
 import com.larvey.azuracastplayer.state.PlayerState
 import com.larvey.azuracastplayer.utils.correctedVibrantColor
@@ -67,6 +70,8 @@ fun MiniPlayer(
   pause: () -> Unit,
   play: () -> Unit,
   palette: MutableState<Palette?>?,
+  username: String = "",
+  password: String = "",
   lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
 ) {
 
@@ -128,6 +133,15 @@ fun MiniPlayer(
                 }
               )
               .diskCacheKey(it.fixHttps())
+              .apply {
+                if (username.isNotEmpty()) {
+                  httpHeaders(
+                    NetworkHeaders.Builder()
+                      .add("Authorization", Credentials.basic(username, password))
+                      .build()
+                  )
+                }
+              }
               .build(),
             contentDescription = "${playerState?.mediaMetadata?.albumTitle}",
             error = if (MaterialTheme.colorScheme.isDark()) {

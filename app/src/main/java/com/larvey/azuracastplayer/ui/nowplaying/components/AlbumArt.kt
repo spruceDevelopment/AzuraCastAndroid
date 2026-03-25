@@ -20,10 +20,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.placeholder
 import com.larvey.azuracastplayer.R
+import okhttp3.Credentials
 import com.larvey.azuracastplayer.state.PlayerState
 import com.larvey.azuracastplayer.utils.fixHttps
 import com.larvey.azuracastplayer.utils.isDark
@@ -38,6 +41,8 @@ fun NowPlayingAlbumArt(
   playerState: PlayerState,
   sharedTransitionScope: SharedTransitionScope,
   animatedVisibilityScope: AnimatedVisibilityScope,
+  username: String = "",
+  password: String = "",
 ) {
   AnimatedContent(playerState.mediaMetadata.artworkUri.toString()) { url ->
     with(sharedTransitionScope) {
@@ -54,6 +59,15 @@ fun NowPlayingAlbumArt(
             }
           )
           .diskCacheKey(url.fixHttps())
+          .apply {
+            if (username.isNotEmpty()) {
+              httpHeaders(
+                NetworkHeaders.Builder()
+                  .add("Authorization", Credentials.basic(username, password))
+                  .build()
+              )
+            }
+          }
           .build(),
         contentDescription = "${playerState.mediaMetadata.albumTitle}",
         contentScale = ContentScale.FillBounds,
@@ -83,7 +97,9 @@ fun NowPlayingAlbumArt(
 
 @Composable
 fun OtherAlbumArt(
-  artURL: String
+  artURL: String,
+  username: String = "",
+  password: String = "",
 ) {
   AnimatedContent(artURL) { url ->
     AsyncImage(
@@ -99,6 +115,15 @@ fun OtherAlbumArt(
           }
         )
         .diskCacheKey(url.fixHttps())
+        .apply {
+          if (username.isNotEmpty()) {
+            httpHeaders(
+              NetworkHeaders.Builder()
+                .add("Authorization", Credentials.basic(username, password))
+                .build()
+            )
+          }
+        }
         .build(),
       contentDescription = "Album Art",
       contentScale = ContentScale.FillBounds,

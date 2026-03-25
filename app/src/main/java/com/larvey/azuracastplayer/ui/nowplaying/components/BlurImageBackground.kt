@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
@@ -19,11 +21,12 @@ import com.larvey.azuracastplayer.state.PlayerState
 import com.larvey.azuracastplayer.utils.BlurTransformation
 import com.larvey.azuracastplayer.utils.fixHttps
 import com.larvey.azuracastplayer.utils.isDark
+import okhttp3.Credentials
 
 
 //Backgrounds for android SDK 28 and older
 @Composable
-fun BlurImageBackground(playerState: PlayerState?) {
+fun BlurImageBackground(playerState: PlayerState?, username: String = "", password: String = "") {
 
   val contrast = 0.85f // 0f..10f (1 should be default)
   val brightness = -40f // -255f..255f (0 should be default)
@@ -62,6 +65,15 @@ fun BlurImageBackground(playerState: PlayerState?) {
         )
       )
       .diskCacheKey(playerState?.mediaMetadata?.artworkUri.toString().fixHttps())
+      .apply {
+        if (username.isNotEmpty()) {
+          httpHeaders(
+            NetworkHeaders.Builder()
+              .add("Authorization", Credentials.basic(username, password))
+              .build()
+          )
+        }
+      }
       .build(),
     contentDescription = "Album Art",
     contentScale = ContentScale.Crop,

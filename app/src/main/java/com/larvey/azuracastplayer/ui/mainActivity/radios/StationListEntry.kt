@@ -64,10 +64,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import coil3.compose.AsyncImage
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.placeholder
 import com.larvey.azuracastplayer.R
+import okhttp3.Credentials
 import com.larvey.azuracastplayer.classes.data.SavedStation
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import com.larvey.azuracastplayer.ui.mainActivity.components.ConfirmStationDelete
@@ -197,6 +200,15 @@ fun StationListEntry(
             }
           )
           .diskCacheKey(stationData?.nowPlaying?.song?.art.toString().fixHttps())
+          .apply {
+            if (station.username.isNotEmpty()) {
+              httpHeaders(
+                NetworkHeaders.Builder()
+                  .add("Authorization", Credentials.basic(station.username, station.password))
+                  .build()
+              )
+            }
+          }
           .build(),
         contentDescription = "${stationData?.station?.name}",
         contentScale = ContentScale.FillBounds,

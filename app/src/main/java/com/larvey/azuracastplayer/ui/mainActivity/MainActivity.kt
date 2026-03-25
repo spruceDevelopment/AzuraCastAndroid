@@ -535,6 +535,8 @@ class MainActivity : ComponentActivity() {
                                   mediaController?.play()
                                 },
                                 palette = mainActivityViewModel?.palette,
+                                username = mainActivityViewModel?.nowPlayingData?.nowPlayingUsername?.value ?: "",
+                                password = mainActivityViewModel?.nowPlayingData?.nowPlayingPassword?.value ?: "",
                               )
                             }
                           }

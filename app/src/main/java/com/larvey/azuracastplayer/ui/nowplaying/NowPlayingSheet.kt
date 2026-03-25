@@ -166,7 +166,11 @@ fun NowPlayingSheet(
           )
       ) {
         if (Build.VERSION.SDK_INT <= 28 || legacyBackground) {
-          BlurImageBackground(playerState = nowPlayingViewModel.sharedMediaController.playerState.value)
+          BlurImageBackground(
+            playerState = nowPlayingViewModel.sharedMediaController.playerState.value,
+            username = nowPlayingViewModel.nowPlayingData.nowPlayingUsername.value,
+            password = nowPlayingViewModel.nowPlayingData.nowPlayingPassword.value,
+          )
         } else {
           AnimatedBackgroundColor(colorList)
         }
@@ -251,6 +255,8 @@ fun NowPlayingSheet(
                     playerState = nowPlayingViewModel.sharedMediaController.playerState.value!!,
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = this@composable,
+                    username = nowPlayingViewModel.nowPlayingData.nowPlayingUsername.value,
+                    password = nowPlayingViewModel.nowPlayingData.nowPlayingPassword.value,
                   )
                   SongAndArtist(
                     songName = nowPlayingViewModel.sharedMediaController.playerState.value?.mediaMetadata?.displayTitle.toString(),
@@ -274,7 +280,9 @@ fun NowPlayingSheet(
                     }
                   },
                   sharedTransitionScope = this@SharedTransitionLayout,
-                  animatedVisibilityScope = this@composable
+                  animatedVisibilityScope = this@composable,
+                  username = nowPlayingViewModel.nowPlayingData.nowPlayingUsername.value,
+                  password = nowPlayingViewModel.nowPlayingData.nowPlayingPassword.value,
                 )
               }
             }
