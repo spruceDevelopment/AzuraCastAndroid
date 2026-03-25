@@ -90,7 +90,7 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
 fun StationGridEntry(
   scope: ReorderableCollectionItemScope,
   station: SavedStation,
-  setPlaybackSource: (String, String, String) -> Unit,
+  setPlaybackSource: (String, String, String, String, String) -> Unit,
   staticDataMap: SnapshotStateMap<Pair<String, String>, StationJSON>?,
   deleteRadio: (SavedStation) -> Unit,
   editRadio: (SavedStation) -> Unit,
@@ -219,7 +219,9 @@ fun StationGridEntry(
                       setPlaybackSource(
                         station.url,
                         station.defaultMount,
-                        station.shortcode
+                        station.shortcode,
+                        station.username,
+                        station.password
                       )
 
                     },

@@ -1,5 +1,6 @@
 package com.larvey.azuracastplayer.classes.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 
@@ -15,5 +16,9 @@ data class SavedStation(
   val shortcode: String,
   val defaultMount: String,
   val position: Int,
+  @ColumnInfo(defaultValue = "")
+  val username: String = "",
+  @ColumnInfo(defaultValue = "")
+  val password: String = ""
 )
 

@@ -18,6 +18,8 @@ class NowPlayingData {
   var nowPlayingURL = mutableStateOf("")
   var nowPlayingShortCode = mutableStateOf("")
   var nowPlayingMount = mutableStateOf("")
+  var nowPlayingUsername = mutableStateOf("")
+  var nowPlayingPassword = mutableStateOf("")
 
   fun setMediaMetadata(
     url: String, shortCode: String, mediaPlayer: Player?, reset: Boolean? = false
@@ -29,7 +31,9 @@ class NowPlayingData {
       mountURI = nowPlayingMount.value,
       reset = reset == true,
       mediaPlayer = mediaPlayer,
-      staticData = staticData
+      staticData = staticData,
+      username = nowPlayingUsername.value,
+      password = nowPlayingPassword.value
     )
   }
 
@@ -37,10 +41,20 @@ class NowPlayingData {
     mountURI: Uri,
     url: String,
     shortCode: String,
-    mediaPlayer: Player?
+    mediaPlayer: Player?,
+    username: String = "",
+    password: String = ""
   ) {
     mediaPlayer?.stop()
-    nowPlayingMount.value = mountURI.toString().fixHttps()
+    nowPlayingUsername.value = username
+    nowPlayingPassword.value = password
+    val authMount = if (username.isNotEmpty()) {
+      val encoded = "${Uri.encode(username)}:${Uri.encode(password)}@"
+      mountURI.toString().fixHttps().replace("://", "://$encoded")
+    } else {
+      mountURI.toString().fixHttps()
+    }
+    nowPlayingMount.value = authMount
     nowPlayingURL.value = url
     nowPlayingShortCode.value = shortCode
 
@@ -52,11 +66,13 @@ class NowPlayingData {
     )
   }
 
-  fun getStationInformation(url: String, shortCode: String) {
+  fun getStationInformation(url: String, shortCode: String, username: String = "", password: String = "") {
     fetchStationData(
       staticDataMap = staticDataMap,
       url = url,
-      shortCode = shortCode
+      shortCode = shortCode,
+      username = username,
+      password = password
     )
   }
 }

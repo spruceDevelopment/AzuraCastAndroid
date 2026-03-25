@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -118,10 +119,10 @@ class MusicPlayerService : MediaLibraryService() {
     }
 
     val player = object : ForwardingPlayer(
-      ExoPlayer.Builder(this).setAudioAttributes(
-        AudioAttributes.DEFAULT,
-        true
-      ).build()
+      ExoPlayer.Builder(this)
+        .setAudioAttributes(AudioAttributes.DEFAULT, true)
+        .setMediaSourceFactory(DefaultMediaSourceFactory(AuthAwareDataSourceFactory()))
+        .build()
     ) {
       override fun play() {
         super.play()

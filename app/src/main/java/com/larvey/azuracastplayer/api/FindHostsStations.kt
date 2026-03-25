@@ -3,6 +3,7 @@ package com.larvey.azuracastplayer.api
 import android.util.Log
 import androidx.compose.runtime.MutableState
 import com.larvey.azuracastplayer.classes.data.StationJSON
+import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import retrofit2.Call
 import retrofit2.Callback
@@ -19,12 +20,22 @@ interface RetroFitPlaying {
 fun findHostsStations(
   stationData: MutableMap<String, List<StationJSON>>,
   url: String,
-  isSearchInvalid: MutableState<Boolean>
+  isSearchInvalid: MutableState<Boolean>,
+  username: String = "",
+  password: String = ""
 ) {
-  val okHttpClient = OkHttpClient.Builder().build()
+  val okHttpClientBuilder = OkHttpClient.Builder()
+  if (username.isNotEmpty()) {
+    okHttpClientBuilder.addInterceptor { chain ->
+      val request = chain.request().newBuilder()
+        .header("Authorization", Credentials.basic(username, password))
+        .build()
+      chain.proceed(request)
+    }
+  }
   val retroFit = Retrofit.Builder()
     .baseUrl("https://$url")
-    .client(okHttpClient)
+    .client(okHttpClientBuilder.build())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 

@@ -94,7 +94,9 @@ fun MyRadios(
             item.url,
             item.shortcode,
             item.defaultMount,
-            index
+            index,
+            item.username,
+            item.password
           )
         }
       }
@@ -127,7 +129,9 @@ fun MyRadios(
             item.url,
             item.shortcode,
             item.defaultMount,
-            index
+            index,
+            item.username,
+            item.password
           )
         }
       }

@@ -27,7 +27,9 @@ class MyRadiosViewModel @Inject constructor(
         for (item in savedStationsDB.savedStations.value!!) {
           nowPlayingData.getStationInformation(
             item.url,
-            item.shortcode
+            item.shortcode,
+            item.username,
+            item.password
           )
         }
         delay(500) // It too fast sometimes
@@ -37,7 +39,7 @@ class MyRadiosViewModel @Inject constructor(
   }
 
   fun setPlaybackSource(
-    url: String, mountURI: String, shortCode: String
+    url: String, mountURI: String, shortCode: String, username: String = "", password: String = ""
   ) {
     val parsedURI = mountURI.toUri()
     Log.d(
@@ -48,7 +50,9 @@ class MyRadiosViewModel @Inject constructor(
       mountURI = parsedURI,
       url = url,
       shortCode = shortCode,
-      mediaPlayer = sharedMediaController.mediaSession.value?.player
+      mediaPlayer = sharedMediaController.mediaSession.value?.player,
+      username = username,
+      password = password
     )
   }
 

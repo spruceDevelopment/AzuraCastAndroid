@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.larvey.azuracastplayer.classes.data.SavedStation
@@ -51,6 +52,8 @@ fun EditStation(
     return
   }
   var stationFieldRename by remember { mutableStateOf(station.name) }
+  var stationUsername by remember { mutableStateOf(station.username) }
+  var stationPassword by remember { mutableStateOf(station.password) }
   var expandedDropdown by remember { mutableStateOf(false) }
   val mounts = stationData.station.mounts
   val hls = stationData.station.hlsEnabled
@@ -159,6 +162,21 @@ fun EditStation(
             }
           }
         }
+        OutlinedTextField(
+          modifier = Modifier.padding(top = 8.dp),
+          value = stationUsername,
+          onValueChange = { stationUsername = it },
+          singleLine = true,
+          label = { Text("Username (optional)") }
+        )
+        OutlinedTextField(
+          modifier = Modifier.padding(top = 8.dp),
+          value = stationPassword,
+          onValueChange = { stationPassword = it },
+          singleLine = true,
+          label = { Text("Password (optional)") },
+          visualTransformation = PasswordVisualTransformation()
+        )
         Row(
           modifier = Modifier
             .fillMaxWidth()
@@ -178,7 +196,9 @@ fun EditStation(
                 url = station.url,
                 shortcode = station.shortcode,
                 defaultMount = setMount,
-                position = station.position
+                position = station.position,
+                username = stationUsername,
+                password = stationPassword
               )
               Log.d(
                 "DEBUG-EDIT",

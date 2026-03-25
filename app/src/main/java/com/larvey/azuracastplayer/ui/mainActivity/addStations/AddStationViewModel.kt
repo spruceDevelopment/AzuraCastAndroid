@@ -17,13 +17,17 @@ class AddStationViewModel : ViewModel() {
   var stationHostData = mutableStateMapOf<String, List<StationJSON>>()
 
   var isSearchInvalid = mutableStateOf(false)
+  var stationUsername = mutableStateOf("")
+  var stationPassword = mutableStateOf("")
 
   fun searchStationHost(url: String) {
     viewModelScope.launch {
       findHostsStations(
         stationHostData,
         url,
-        isSearchInvalid
+        isSearchInvalid,
+        stationUsername.value,
+        stationPassword.value
       )
     }
   }

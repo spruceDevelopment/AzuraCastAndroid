@@ -71,7 +71,9 @@ class MainActivityViewModel @Inject constructor(
             )
             nowPlayingData.getStationInformation(
               item.url,
-              item.shortcode
+              item.shortcode,
+              item.username,
+              item.password
             )
           }
         }
@@ -236,7 +238,9 @@ class MainActivityViewModel @Inject constructor(
             item.url,
             item.shortcode,
             item.defaultMount,
-            item.position
+            item.position,
+            item.username,
+            item.password
           )
         )
       }

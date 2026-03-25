@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -109,6 +110,8 @@ fun AddStationSheet(
 
   var checkedStations by remember { mutableStateOf(emptyList<AddableStation>()) }
 
+  var showCredentials by remember { mutableStateOf(false) }
+
   var colorScheme = MaterialTheme.colorScheme
 
   var radioURL by remember { mutableStateOf("") }
@@ -128,6 +131,8 @@ fun AddStationSheet(
       addStationViewModel.stationHostData =
         mutableStateMapOf()
       addStationViewModel.isSearchInvalid.value = false
+      addStationViewModel.stationUsername.value = ""
+      addStationViewModel.stationPassword.value = ""
       hideSheet()
     }
   }
@@ -197,7 +202,9 @@ fun AddStationSheet(
                     formatedURL.value.lowercase(),
                     item.shortcode,
                     item.defaultMount,
-                    currentStationCount + index
+                    currentStationCount + index,
+                    addStationViewModel.stationUsername.value,
+                    addStationViewModel.stationPassword.value
                   )
                 )
               }
@@ -265,6 +272,49 @@ fun AddStationSheet(
           enabled = radioURL.isNotBlank()
         ) {
           Text("Search")
+        }
+        TextButton(
+          modifier = Modifier.align(Alignment.End),
+          onClick = { showCredentials = !showCredentials }
+        ) {
+          Text(if (showCredentials) "Hide credentials" else "Authentication (optional)")
+        }
+        AnimatedVisibility(showCredentials) {
+          Column {
+            OutlinedTextField(
+              modifier = Modifier.fillMaxWidth(),
+              value = addStationViewModel.stationUsername.value,
+              onValueChange = { addStationViewModel.stationUsername.value = it },
+              singleLine = true,
+              label = { Text("Username") },
+              keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Next
+              )
+            )
+            OutlinedTextField(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+              value = addStationViewModel.stationPassword.value,
+              onValueChange = { addStationViewModel.stationPassword.value = it },
+              singleLine = true,
+              label = { Text("Password") },
+              visualTransformation = PasswordVisualTransformation(),
+              keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Search
+              ),
+              keyboardActions = KeyboardActions(onSearch = {
+                focusManager.clearFocus()
+                addStationViewModel.parseURL(formatedURL, radioURL)
+              })
+            )
+          }
         }
         AnimatedVisibility(addStationViewModel.stationHostData.isNotEmpty()) {
           Column {

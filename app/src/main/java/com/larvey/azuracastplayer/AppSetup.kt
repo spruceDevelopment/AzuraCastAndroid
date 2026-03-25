@@ -49,7 +49,9 @@ class AppSetup : Application() {
       for (item in stations) {
         nowPlayingData.getStationInformation(
           url = item.url,
-          shortCode = item.shortcode
+          shortCode = item.shortcode,
+          username = item.username,
+          password = item.password
         )
       }
     }

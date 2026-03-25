@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import com.larvey.azuracastplayer.utils.fixHttps
+import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import retrofit2.Call
 import retrofit2.Callback
@@ -34,13 +35,23 @@ fun refreshMetadata(
   mountURI: String?,
   reset: Boolean,
   mediaPlayer: Player? = null,
-  staticData: MutableState<StationJSON?>
+  staticData: MutableState<StationJSON?>,
+  username: String = "",
+  password: String = ""
 ) {
-  val okHttpClient = OkHttpClient.Builder().build()
+  val okHttpClientBuilder = OkHttpClient.Builder()
+  if (username.isNotEmpty()) {
+    okHttpClientBuilder.addInterceptor { chain ->
+      val request = chain.request().newBuilder()
+        .header("Authorization", Credentials.basic(username, password))
+        .build()
+      chain.proceed(request)
+    }
+  }
 
   val retroFit = Retrofit.Builder()
     .baseUrl("https://$url")
-    .client(okHttpClient)
+    .client(okHttpClientBuilder.build())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
