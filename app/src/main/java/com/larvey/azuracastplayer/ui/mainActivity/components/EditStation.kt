@@ -2,6 +2,7 @@ package com.larvey.azuracastplayer.ui.mainActivity.components
 
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -54,6 +56,7 @@ fun EditStation(
   var stationFieldRename by remember { mutableStateOf(station.name) }
   var stationUsername by remember { mutableStateOf(station.username) }
   var stationPassword by remember { mutableStateOf(station.password) }
+  var isPrivate by remember { mutableStateOf(station.username.isNotEmpty()) }
   var expandedDropdown by remember { mutableStateOf(false) }
   val mounts = stationData.station.mounts
   val hls = stationData.station.hlsEnabled
@@ -162,21 +165,37 @@ fun EditStation(
             }
           }
         }
-        OutlinedTextField(
-          modifier = Modifier.padding(top = 8.dp),
-          value = stationUsername,
-          onValueChange = { stationUsername = it },
-          singleLine = true,
-          label = { Text("Username (optional)") }
-        )
-        OutlinedTextField(
-          modifier = Modifier.padding(top = 8.dp),
-          value = stationPassword,
-          onValueChange = { stationPassword = it },
-          singleLine = true,
-          label = { Text("Password (optional)") },
-          visualTransformation = PasswordVisualTransformation()
-        )
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Checkbox(
+            checked = isPrivate,
+            onCheckedChange = { isPrivate = it }
+          )
+          Text("Private station (authorization)")
+        }
+        AnimatedVisibility(isPrivate) {
+          Column {
+            OutlinedTextField(
+              modifier = Modifier.padding(top = 8.dp),
+              value = stationUsername,
+              onValueChange = { stationUsername = it },
+              singleLine = true,
+              label = { Text("Username") }
+            )
+            OutlinedTextField(
+              modifier = Modifier.padding(top = 8.dp),
+              value = stationPassword,
+              onValueChange = { stationPassword = it },
+              singleLine = true,
+              label = { Text("Password") },
+              visualTransformation = PasswordVisualTransformation()
+            )
+          }
+        }
         Row(
           modifier = Modifier
             .fillMaxWidth()
@@ -197,8 +216,8 @@ fun EditStation(
                 shortcode = station.shortcode,
                 defaultMount = setMount,
                 position = station.position,
-                username = stationUsername,
-                password = stationPassword
+                username = if (isPrivate) stationUsername else "",
+                password = if (isPrivate) stationPassword else ""
               )
               Log.d(
                 "DEBUG-EDIT",

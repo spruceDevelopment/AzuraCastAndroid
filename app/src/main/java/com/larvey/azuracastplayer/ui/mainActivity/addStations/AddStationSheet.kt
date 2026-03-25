@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -273,11 +274,14 @@ fun AddStationSheet(
         ) {
           Text("Search")
         }
-        TextButton(
-          modifier = Modifier.align(Alignment.End),
-          onClick = { showCredentials = !showCredentials }
+        Row(
+          verticalAlignment = Alignment.CenterVertically
         ) {
-          Text(if (showCredentials) "Hide credentials" else "Authentication (optional)")
+          Checkbox(
+            checked = showCredentials,
+            onCheckedChange = { showCredentials = it }
+          )
+          Text("Private station (authorization)")
         }
         AnimatedVisibility(showCredentials) {
           Column {
