@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -111,8 +110,6 @@ fun AddStationSheet(
 
   var checkedStations by remember { mutableStateOf(emptyList<AddableStation>()) }
 
-  var showCredentials by remember { mutableStateOf(false) }
-
   var colorScheme = MaterialTheme.colorScheme
 
   var radioURL by remember { mutableStateOf("") }
@@ -132,6 +129,7 @@ fun AddStationSheet(
       addStationViewModel.stationHostData =
         mutableStateMapOf()
       addStationViewModel.isSearchInvalid.value = false
+      addStationViewModel.isAuthRequired.value = false
       addStationViewModel.stationUsername.value = ""
       addStationViewModel.stationPassword.value = ""
       hideSheet()
@@ -274,17 +272,13 @@ fun AddStationSheet(
         ) {
           Text("Search")
         }
-        Row(
-          verticalAlignment = Alignment.CenterVertically
-        ) {
-          Checkbox(
-            checked = showCredentials,
-            onCheckedChange = { showCredentials = it }
-          )
-          Text("Private station (authorization)")
-        }
-        AnimatedVisibility(showCredentials) {
+        AnimatedVisibility(addStationViewModel.isAuthRequired.value) {
           Column {
+            Text(
+              text = "This station is protected. Enter your login details and search again.",
+              style = MaterialTheme.typography.bodySmall,
+              modifier = Modifier.padding(bottom = 8.dp)
+            )
             OutlinedTextField(
               modifier = Modifier.fillMaxWidth(),
               value = addStationViewModel.stationUsername.value,

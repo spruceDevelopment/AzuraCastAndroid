@@ -5,6 +5,8 @@ import androidx.compose.runtime.MutableState
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.larvey.azuracastplayer.classes.data.StationCredentials
+import com.larvey.azuracastplayer.classes.data.toStationCredentials
 import com.larvey.azuracastplayer.classes.models.NowPlayingData
 import com.larvey.azuracastplayer.classes.models.SavedStationsDB
 import com.larvey.azuracastplayer.classes.models.SharedMediaController
@@ -25,12 +27,7 @@ class MyRadiosViewModel @Inject constructor(
     viewModelScope.launch {
       if (!savedStationsDB.savedStations.value.isNullOrEmpty()) {
         for (item in savedStationsDB.savedStations.value!!) {
-          nowPlayingData.getStationInformation(
-            item.url,
-            item.shortcode,
-            item.username,
-            item.password
-          )
+          nowPlayingData.getStationInformation(item.toStationCredentials())
         }
         delay(500) // It too fast sometimes
         isRefreshing.value = false
@@ -39,7 +36,7 @@ class MyRadiosViewModel @Inject constructor(
   }
 
   fun setPlaybackSource(
-    url: String, mountURI: String, shortCode: String, username: String = "", password: String = ""
+    mountURI: String, credentials: StationCredentials
   ) {
     val parsedURI = mountURI.toUri()
     Log.d(
@@ -48,11 +45,8 @@ class MyRadiosViewModel @Inject constructor(
     )
     nowPlayingData.setPlaybackSource(
       mountURI = parsedURI,
-      url = url,
-      shortCode = shortCode,
+      credentials = credentials,
       mediaPlayer = sharedMediaController.mediaSession.value?.player,
-      username = username,
-      password = password
     )
   }
 

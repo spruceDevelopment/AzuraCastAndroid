@@ -21,6 +21,7 @@ fun findHostsStations(
   stationData: MutableMap<String, List<StationJSON>>,
   url: String,
   isSearchInvalid: MutableState<Boolean>,
+  isAuthRequired: MutableState<Boolean>,
   username: String = "",
   password: String = ""
 ) {
@@ -49,10 +50,15 @@ fun findHostsStations(
       response: Response<List<StationJSON>?>
     ) {
       if (response.isSuccessful) {
+        isAuthRequired.value = false
         val nowPlayingData: List<StationJSON> = response.body() ?: return
         if (nowPlayingData.isEmpty()) return
 
         stationData[url] = nowPlayingData
+      } else {
+        stationData.clear()
+        isAuthRequired.value = response.code() == 401 || response.code() == 403
+        isSearchInvalid.value = !isAuthRequired.value
       }
     }
 
@@ -64,10 +70,7 @@ fun findHostsStations(
         "DEBUG",
         t.toString()
       )
-      Log.d(
-        "DEBUG",
-        "Fuck"
-      )
+      isAuthRequired.value = false
       isSearchInvalid.value = true
       stationData.clear()
       return

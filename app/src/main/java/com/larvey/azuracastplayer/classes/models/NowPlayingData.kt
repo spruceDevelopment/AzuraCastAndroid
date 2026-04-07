@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.media3.common.Player
 import com.larvey.azuracastplayer.api.fetchStationData
 import com.larvey.azuracastplayer.api.refreshMetadata
+import com.larvey.azuracastplayer.classes.data.StationCredentials
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import com.larvey.azuracastplayer.utils.fixHttps
 
@@ -26,53 +27,44 @@ class NowPlayingData {
   ) {
     refreshMetadata(
       staticDataMap = staticDataMap,
-      url = url,
-      shortCode = shortCode,
+      credentials = StationCredentials(url, shortCode, nowPlayingUsername.value, nowPlayingPassword.value),
       mountURI = nowPlayingMount.value,
       reset = reset == true,
       mediaPlayer = mediaPlayer,
       staticData = staticData,
-      username = nowPlayingUsername.value,
-      password = nowPlayingPassword.value
     )
   }
 
   fun setPlaybackSource(
     mountURI: Uri,
-    url: String,
-    shortCode: String,
+    credentials: StationCredentials,
     mediaPlayer: Player?,
-    username: String = "",
-    password: String = ""
   ) {
     mediaPlayer?.stop()
-    nowPlayingUsername.value = username
-    nowPlayingPassword.value = password
-    val authMount = if (username.isNotEmpty()) {
-      val encoded = "${Uri.encode(username)}:${Uri.encode(password)}@"
+    nowPlayingUsername.value = credentials.username
+    nowPlayingPassword.value = credentials.password
+    val authMount = if (credentials.username.isNotEmpty()) {
+      val encoded = "${Uri.encode(credentials.username)}:${Uri.encode(credentials.password)}@"
       mountURI.toString().fixHttps().replace("://", "://$encoded")
     } else {
       mountURI.toString().fixHttps()
     }
     nowPlayingMount.value = authMount
-    nowPlayingURL.value = url
-    nowPlayingShortCode.value = shortCode
+    nowPlayingURL.value = credentials.url
+    nowPlayingShortCode.value = credentials.shortCode
 
     setMediaMetadata(
-      url = url,
-      shortCode = shortCode,
+      url = credentials.url,
+      shortCode = credentials.shortCode,
       mediaPlayer = mediaPlayer,
       reset = true
     )
   }
 
-  fun getStationInformation(url: String, shortCode: String, username: String = "", password: String = "") {
+  fun getStationInformation(credentials: StationCredentials) {
     fetchStationData(
       staticDataMap = staticDataMap,
-      url = url,
-      shortCode = shortCode,
-      username = username,
-      password = password
+      credentials = credentials
     )
   }
 }

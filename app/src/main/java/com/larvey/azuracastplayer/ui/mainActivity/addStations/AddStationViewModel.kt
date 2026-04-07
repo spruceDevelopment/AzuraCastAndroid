@@ -17,6 +17,7 @@ class AddStationViewModel : ViewModel() {
   var stationHostData = mutableStateMapOf<String, List<StationJSON>>()
 
   var isSearchInvalid = mutableStateOf(false)
+  var isAuthRequired = mutableStateOf(false)
   var stationUsername = mutableStateOf("")
   var stationPassword = mutableStateOf("")
 
@@ -26,6 +27,7 @@ class AddStationViewModel : ViewModel() {
         stationHostData,
         url,
         isSearchInvalid,
+        isAuthRequired,
         stationUsername.value,
         stationPassword.value
       )

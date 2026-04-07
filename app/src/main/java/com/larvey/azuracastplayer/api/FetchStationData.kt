@@ -3,6 +3,7 @@ package com.larvey.azuracastplayer.api
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import com.larvey.azuracastplayer.classes.data.StationCredentials
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
@@ -24,30 +25,27 @@ interface RetroFitInitial {
 
 fun fetchStationData(
   staticDataMap: MutableMap<Pair<String, String>, StationJSON>,
-  url: String,
-  shortCode: String,
-  username: String = "",
-  password: String = ""
+  credentials: StationCredentials
 ) {
   val okHttpClientBuilder = OkHttpClient.Builder()
-  if (username.isNotEmpty()) {
+  if (credentials.username.isNotEmpty()) {
     okHttpClientBuilder.addInterceptor { chain ->
       val request = chain.request().newBuilder()
-        .header("Authorization", Credentials.basic(username, password))
+        .header("Authorization", Credentials.basic(credentials.username, credentials.password))
         .build()
       chain.proceed(request)
     }
   }
 
   val retroFit = Retrofit.Builder()
-    .baseUrl("https://$url")
+    .baseUrl("https://${credentials.url}")
     .client(okHttpClientBuilder.build())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
   val retroFitAPI = retroFit.create(RetroFitInitial::class.java)
 
-  val staticCall: Call<StationJSON> = retroFitAPI.getStaticJSON(shortCode)
+  val staticCall: Call<StationJSON> = retroFitAPI.getStaticJSON(credentials.shortCode)
 
   staticCall!!.enqueue(object : Callback<StationJSON?> {
     @OptIn(UnstableApi::class)
@@ -58,8 +56,8 @@ fun fetchStationData(
       if (response.isSuccessful) {
         val data = response.body() ?: return
         staticDataMap[Pair(
-          url,
-          shortCode
+          credentials.url,
+          credentials.shortCode
         )] = data
 
       }

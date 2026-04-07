@@ -18,6 +18,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.larvey.azuracastplayer.classes.data.SavedStation
+import com.larvey.azuracastplayer.classes.data.toStationCredentials
 import com.larvey.azuracastplayer.classes.models.NowPlayingData
 import com.larvey.azuracastplayer.classes.models.SavedStationsDB
 import com.larvey.azuracastplayer.classes.models.SharedMediaController
@@ -69,12 +70,7 @@ class MainActivityViewModel @Inject constructor(
               "DEBUG",
               "Fetching Data for ${item.name}"
             )
-            nowPlayingData.getStationInformation(
-              item.url,
-              item.shortcode,
-              item.username,
-              item.password
-            )
+            nowPlayingData.getStationInformation(item.toStationCredentials())
           }
         }
       }

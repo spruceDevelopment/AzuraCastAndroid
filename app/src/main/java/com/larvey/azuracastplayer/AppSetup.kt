@@ -3,6 +3,7 @@ package com.larvey.azuracastplayer
 import android.app.Application
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import com.larvey.azuracastplayer.classes.data.toStationCredentials
 import com.larvey.azuracastplayer.classes.models.NowPlayingData
 import com.larvey.azuracastplayer.classes.models.SavedStationsDB
 import com.larvey.azuracastplayer.db.settings.UserPreferences
@@ -47,12 +48,7 @@ class AppSetup : Application() {
       val stations = savedStationsDB.getAllEntries()
       savedStationsDB.savedStations.value = stations
       for (item in stations) {
-        nowPlayingData.getStationInformation(
-          url = item.url,
-          shortCode = item.shortcode,
-          username = item.username,
-          password = item.password
-        )
+        nowPlayingData.getStationInformation(item.toStationCredentials())
       }
     }
   }

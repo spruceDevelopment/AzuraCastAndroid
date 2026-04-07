@@ -73,6 +73,8 @@ import com.larvey.azuracastplayer.classes.data.SavedStation
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import com.larvey.azuracastplayer.ui.mainActivity.components.ConfirmStationDelete
 import com.larvey.azuracastplayer.ui.mainActivity.components.EditStation
+import com.larvey.azuracastplayer.classes.data.StationCredentials
+import com.larvey.azuracastplayer.classes.data.toStationCredentials
 import com.larvey.azuracastplayer.utils.conditional
 import com.larvey.azuracastplayer.utils.fixHttps
 import com.larvey.azuracastplayer.utils.isDark
@@ -93,7 +95,7 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
 fun StationGridEntry(
   scope: ReorderableCollectionItemScope,
   station: SavedStation,
-  setPlaybackSource: (String, String, String, String, String) -> Unit,
+  setPlaybackSource: (String, StationCredentials) -> Unit,
   staticDataMap: SnapshotStateMap<Pair<String, String>, StationJSON>?,
   deleteRadio: (SavedStation) -> Unit,
   editRadio: (SavedStation) -> Unit,
@@ -229,11 +231,8 @@ fun StationGridEntry(
                   .combinedClickable(
                     onClick = {
                       setPlaybackSource(
-                        station.url,
                         station.defaultMount,
-                        station.shortcode,
-                        station.username,
-                        station.password
+                        station.toStationCredentials()
                       )
 
                     },

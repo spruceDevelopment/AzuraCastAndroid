@@ -18,6 +18,7 @@ import coil3.toBitmap
 import com.larvey.azuracastplayer.classes.data.DiscoveryJSON
 import com.larvey.azuracastplayer.classes.data.DiscoveryStation
 import com.larvey.azuracastplayer.classes.data.SavedStation
+import com.larvey.azuracastplayer.classes.data.StationCredentials
 import com.larvey.azuracastplayer.classes.models.NowPlayingData
 import com.larvey.azuracastplayer.classes.models.SavedStationsDB
 import com.larvey.azuracastplayer.classes.models.SharedMediaController
@@ -74,10 +75,7 @@ class DiscoveryViewModel @Inject constructor(
   }
 
   fun getStationData(url: String, shortCode: String) {
-    nowPlayingData.getStationInformation(
-      url,
-      shortCode
-    )
+    nowPlayingData.getStationInformation(StationCredentials(url, shortCode))
   }
 
   fun setPlaybackSource(
@@ -86,8 +84,7 @@ class DiscoveryViewModel @Inject constructor(
     val parsedURI = mountURI.fixHttps().toUri()
     nowPlayingData.setPlaybackSource(
       mountURI = parsedURI,
-      url = url,
-      shortCode = shortCode,
+      credentials = StationCredentials(url, shortCode),
       mediaPlayer = sharedMediaController.mediaSession.value?.player
     )
   }
@@ -140,10 +137,7 @@ class DiscoveryViewModel @Inject constructor(
             "DEBUG",
             "Fetching Data for ${item.name}"
           )
-          nowPlayingData.getStationInformation(
-            item.url,
-            item.shortcode
-          )
+          nowPlayingData.getStationInformation(StationCredentials(item.url, item.shortcode))
         }
       }
     }

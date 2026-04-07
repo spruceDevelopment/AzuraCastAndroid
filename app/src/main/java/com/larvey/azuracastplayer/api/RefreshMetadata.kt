@@ -9,6 +9,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.larvey.azuracastplayer.classes.data.StationCredentials
 import com.larvey.azuracastplayer.classes.data.StationJSON
 import com.larvey.azuracastplayer.utils.fixHttps
 import okhttp3.Credentials
@@ -31,33 +32,31 @@ interface RetroFitStatic {
 
 fun refreshMetadata(
   staticDataMap: MutableMap<Pair<String, String>, StationJSON>,
-  url: String, shortCode: String,
+  credentials: StationCredentials,
   mountURI: String?,
   reset: Boolean,
   mediaPlayer: Player? = null,
   staticData: MutableState<StationJSON?>,
-  username: String = "",
-  password: String = ""
 ) {
   val okHttpClientBuilder = OkHttpClient.Builder()
-  if (username.isNotEmpty()) {
+  if (credentials.username.isNotEmpty()) {
     okHttpClientBuilder.addInterceptor { chain ->
       val request = chain.request().newBuilder()
-        .header("Authorization", Credentials.basic(username, password))
+        .header("Authorization", Credentials.basic(credentials.username, credentials.password))
         .build()
       chain.proceed(request)
     }
   }
 
   val retroFit = Retrofit.Builder()
-    .baseUrl("https://$url")
+    .baseUrl("https://${credentials.url}")
     .client(okHttpClientBuilder.build())
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
   val retroFitAPI = retroFit.create(RetroFitStatic::class.java)
 
-  val staticCall: Call<StationJSON> = retroFitAPI.getStaticJSON(shortCode)
+  val staticCall: Call<StationJSON> = retroFitAPI.getStaticJSON(credentials.shortCode)
 
   staticCall.enqueue(object : Callback<StationJSON?> {
     @OptIn(UnstableApi::class)
@@ -70,8 +69,8 @@ fun refreshMetadata(
 
         staticData.value = staticDataMap.put(
           Pair(
-            url,
-            shortCode
+            credentials.url,
+            credentials.shortCode
           ),
           data
         )
