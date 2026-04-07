@@ -89,6 +89,28 @@ class MusicPlayerService : MediaLibraryService() {
     }
   }
 
+  private val audioDeviceDisconnectReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+      when (intent.action) {
+        android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY -> {
+          Log.d("DEBUG", "Audio device disconnected (headphones/Bluetooth)")
+          if (mediaSession?.player?.isPlaying == true) {
+            mediaSession?.player?.pause()
+          }
+        }
+        android.bluetooth.BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED -> {
+          val state = intent.getIntExtra(android.bluetooth.BluetoothHeadset.EXTRA_STATE, -1)
+          Log.d("DEBUG", "Bluetooth state changed: $state")
+          if (state == android.bluetooth.BluetoothHeadset.STATE_DISCONNECTED) {
+            if (mediaSession?.player?.isPlaying == true) {
+              mediaSession?.player?.pause()
+            }
+          }
+        }
+      }
+    }
+  }
+
   @OptIn(UnstableApi::class)
   override fun onCreate() {
     super.onCreate()
@@ -115,6 +137,25 @@ class MusicPlayerService : MediaLibraryService() {
       registerReceiver(
         receiver,
         filter
+      )
+    }
+
+    // Register Bluetooth and audio device disconnection listener
+    val audioDeviceFilter = IntentFilter().apply {
+      addAction(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+      addAction(android.bluetooth.BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+    }
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      registerReceiver(
+        audioDeviceDisconnectReceiver,
+        audioDeviceFilter,
+        RECEIVER_NOT_EXPORTED
+      )
+    } else {
+      registerReceiver(
+        audioDeviceDisconnectReceiver,
+        audioDeviceFilter
       )
     }
 
@@ -900,6 +941,7 @@ class MusicPlayerService : MediaLibraryService() {
     nowPlaying.nowPlayingURL.value = ""
     nowPlaying.nowPlayingMount.value = ""
     unregisterReceiver(receiver)
+    unregisterReceiver(audioDeviceDisconnectReceiver)
     super.onDestroy()
     android.os.Process.killProcess(android.os.Process.myPid())
   }
